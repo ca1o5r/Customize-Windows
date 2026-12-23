@@ -1,8 +1,8 @@
 @echo off
 :: ============================================================
-:: PrepareReplaceSystemFonts.bat
+:: BakSysFonts.bat
 ::
-:: Prepare the system for font replacement:
+:: Back up system fonts and prepare the system for font replacement:
 ::   - Stop and disable the Windows Font Cache service
 ::   - Back up current system fonts (unless --not-backup)
 ::   - Take ownership and grant full permissions on font files
@@ -10,7 +10,7 @@
 ::   - Clear FontLink SystemLink and import prepared registry
 ::
 :: Usage:
-::   PrepareReplaceSystemFonts.bat [--not-backup] [--help]
+::   BakSysFonts.bat [--not-backup] [--help]
 :: ============================================================
 
 :: -- Parse arguments --
@@ -25,9 +25,8 @@ net stop FontCache
 sc config FontCache start=disabled
 
 :: -- Directory configuration --
-set BackupFontsDir=C:\Workspaces\Fonts\Windows\Backups\
-set NewFontsDir=C:\Workspaces\Fonts\Windows\
-set BinDir=C:\Scripts\
+set BackupFontsDir=C:\Workspaces\Fonts\Windows-Backups\
+set NewFontsDir=C:\Workspaces\Windows\Customize-Windows\fonts
 set SysFontsDir=C:\Windows\Fonts\
 
 :: -- Back up existing system fonts (skipped if --not-backup) --
@@ -53,7 +52,7 @@ reg export "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\FontLink\SystemLin
 
 :: -- Clear SystemLink and import prepared registry --
 :: reg delete "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\FontLink\SystemLink" /va /f
-:: reg import %BinDir%PrepareReplaceSystemFonts.reg
+:: reg import "%~dp0RplSysFonts.reg"
 
 goto :eof
 
@@ -62,22 +61,22 @@ goto :eof
 :: ============================================================
 :ShowUsage
 echo.
-echo PrepareReplaceSystemFonts.bat
+echo BakSysFonts.bat
 echo.
-echo Prepares the system for font replacement by stopping the Font Cache
-echo service, optionally backing up fonts, setting file permissions,
-echo and updating registry entries.
+echo Backs up system fonts and prepares the system for font replacement
+echo by stopping the Font Cache service, optionally backing up fonts,
+echo setting file permissions, and exporting registry keys.
 echo.
 echo Usage:
-echo   PrepareReplaceSystemFonts.bat [options]
+echo   BakSysFonts.bat [options]
 echo.
 echo Options:
 echo   --not-backup    Skip clearing old backups and copying current fonts
 echo   --help          Display this help message and exit
 echo.
 echo Examples:
-echo   PrepareReplaceSystemFonts.bat                Run with full backup
-echo   PrepareReplaceSystemFonts.bat --not-backup   Run without backup
-echo   PrepareReplaceSystemFonts.bat --help         Show this help message
+echo   BakSysFonts.bat                Run with full backup
+echo   BakSysFonts.bat --not-backup   Run without backup
+echo   BakSysFonts.bat --help         Show this help message
 echo.
 goto :eof
